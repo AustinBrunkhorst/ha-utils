@@ -1,0 +1,188 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect YNAB",
+        "description": "Create a personal access token in YNAB under **Account Settings → Developer Settings**.",
+        "data": { "access_token": "Personal access token" }
+      },
+      "budget": {
+        "title": "Choose budget",
+        "data": { "budget_id": "Budget" }
+      },
+      "accounts": {
+        "title": "Choose bank accounts",
+        "description": "Select the accounts in **{budget}** that PayPal withdraws from (e.g. checking). Only transactions in these accounts are matched.",
+        "data": { "account_ids": "Accounts" }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate YNAB",
+        "description": "The YNAB access token for **{budget}** is no longer valid. Enter a new personal access token.",
+        "data": { "access_token": "Personal access token" }
+      },
+      "reconfigure": {
+        "title": "Reconfigure YNAB",
+        "description": "Update the YNAB connection for **{budget}**.",
+        "data": { "access_token": "Personal access token" }
+      },
+      "reconfigure_accounts": {
+        "title": "Choose bank accounts",
+        "description": "Select the accounts in **{budget}** that PayPal withdraws from.",
+        "data": { "account_ids": "Accounts" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid access token.",
+      "cannot_connect": "Failed to connect to YNAB.",
+      "no_budgets": "No budgets were found for this token.",
+      "budget_not_found": "This token does not have access to the configured budget.",
+      "no_accounts_selected": "Select at least one account.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This budget is already configured.",
+      "cannot_connect": "Failed to connect to YNAB.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  },
+  "config_subentries": {
+    "paypal_account": {
+      "initiate_flow": {
+        "user": "Add PayPal account",
+        "reconfigure": "Edit PayPal account"
+      },
+      "entry_type": "PayPal account",
+      "step": {
+        "user": {
+          "title": "Add PayPal account",
+          "description": "Create a REST app at developer.paypal.com (**Apps & Credentials**, Live) and enable the **Transaction Search** feature for it. The name is shown in memos so you know whose account a transaction came from.",
+          "data": {
+            "name": "Name",
+            "client_id": "Client ID",
+            "client_secret": "Secret",
+            "environment": "Environment"
+          },
+          "data_description": {
+            "name": "Shown in the memo, e.g. your name or your partner's."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit PayPal account {name}",
+          "data": {
+            "name": "Name",
+            "client_id": "Client ID",
+            "client_secret": "Secret",
+            "environment": "Environment"
+          },
+          "data_description": {
+            "name": "Shown in the memo, e.g. your name or your partner's."
+          }
+        }
+      },
+      "error": {
+        "invalid_auth": "PayPal rejected the client ID or secret.",
+        "missing_permission": "The PayPal app does not have the Transaction Search feature enabled. Enable it in the PayPal developer dashboard and try again (it can take a few hours to take effect).",
+        "cannot_connect": "Failed to connect to PayPal.",
+        "unknown": "Unexpected error."
+      },
+      "abort": {
+        "already_configured": "This PayPal app is already configured.",
+        "reconfigure_successful": "PayPal account updated."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Matching options",
+        "data": {
+          "lookback_days": "Days to look back",
+          "date_tolerance_days": "Date tolerance",
+          "payee_pattern": "Payee pattern",
+          "memo_mode": "Memo handling",
+          "include_account_name": "Include PayPal account name",
+          "include_items": "Include purchased items",
+          "update_payee": "Replace payee with merchant",
+          "flag_color": "Flag matched transactions"
+        },
+        "data_description": {
+          "lookback_days": "How many days of YNAB transactions each sync checks. Unmatched transactions are retried on every sync within this window.",
+          "date_tolerance_days": "Maximum days between the PayPal transaction and the bank posting date.",
+          "payee_pattern": "Case-insensitive regular expression matched against the payee, imported payee and memo to find PayPal transactions.",
+          "include_account_name": "Prefix the memo with the PayPal account's name, e.g. \"PayPal (Alex)\".",
+          "update_payee": "Set the YNAB payee to the PayPal merchant/recipient name."
+        }
+      }
+    }
+  },
+  "selector": {
+    "memo_mode": {
+      "options": {
+        "prepend": "Add before existing memo",
+        "append": "Add after existing memo",
+        "replace": "Replace existing memo"
+      }
+    },
+    "flag_color": {
+      "options": {
+        "none": "Don't flag",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple"
+      }
+    },
+    "environment": {
+      "options": {
+        "live": "Live",
+        "sandbox": "Sandbox"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": { "name": "Last sync" },
+      "matched": { "name": "Matched transactions" },
+      "unmatched": { "name": "Unmatched transactions" }
+    }
+  },
+  "services": {
+    "sync": {
+      "name": "Sync PayPal transactions",
+      "description": "Matches PayPal transactions in your bank accounts to PayPal activity and writes the details into the YNAB memo.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Budget",
+          "description": "The budget to sync. Defaults to all configured budgets."
+        },
+        "lookback_days": {
+          "name": "Days to look back",
+          "description": "Override the configured number of days to check."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "Return what would be matched without changing YNAB."
+        }
+      }
+    }
+  },
+  "issues": {
+    "paypal_auth": {
+      "title": "PayPal account {name} could not authenticate",
+      "description": "PayPal rejected the credentials for **{name}**. Go to the YNAB PayPal Matcher integration and edit the PayPal account to update its client ID and secret."
+    },
+    "paypal_permission": {
+      "title": "PayPal account {name} is missing Transaction Search",
+      "description": "The PayPal app for **{name}** is not allowed to use Transaction Search. Enable the **Transaction Search** feature for the app in the PayPal developer dashboard."
+    }
+  },
+  "exceptions": {
+    "ynab_auth_failed": { "message": "The YNAB access token is no longer valid." },
+    "budget_not_found": { "message": "The configured YNAB budget could not be found." },
+    "entry_not_found": { "message": "No YNAB PayPal Matcher entry with id {entry_id}." },
+    "entry_not_loaded": { "message": "No loaded YNAB PayPal Matcher entries." }
+  }
+}

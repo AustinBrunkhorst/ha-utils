@@ -1,0 +1,13 @@
+{
+  "domain": "ynab_paypal",
+  "name": "YNAB PayPal Matcher",
+  "codeowners": ["@AustinBrunkhorst"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/AustinBrunkhorst/ha-utils",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/AustinBrunkhorst/ha-utils/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

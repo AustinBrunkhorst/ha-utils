@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "sensor": {
+      "last_sync": { "default": "mdi:cloud-sync" },
+      "matched": { "default": "mdi:link-variant" },
+      "unmatched": { "default": "mdi:link-variant-off" }
+    }
+  },
+  "services": {
+    "sync": { "service": "mdi:cash-sync" }
+  }
+}
